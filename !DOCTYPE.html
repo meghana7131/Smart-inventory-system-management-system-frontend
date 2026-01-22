@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MiniShop Inventory</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif;}
+body{background: linear-gradient(135deg, #fdf6e3, #fffbe6); min-height:100vh; animation:bgAnim 15s ease infinite;}
+@keyframes bgAnim {0%{background: linear-gradient(135deg,#fdf6e3,#fffbe6);}50%{background: linear-gradient(135deg,#fffbe6,#fef3c7);}100%{background: linear-gradient(135deg,#fdf6e3,#fffbe6);}}
+.container{display:flex; min-height:100vh;}
+.sidebar{width:220px; background:#064635; color:white; padding:20px;}
+.sidebar h2{text-align:center;margin-bottom:25px;}
+.sidebar button{width:100%; background:none; border:none; color:#d4f1c5; padding:12px; margin-bottom:10px; text-align:left; border-radius:8px; cursor:pointer; transition:0.3s; position:relative;}
+.sidebar button:hover{background:#0a5e45; transform:translateX(5px);}
+.sidebar button::before{content:''; position:absolute; left:0; top:0; width:5px; height:100%; background:#ade498; transform:scaleY(0); transition:0.3s;}
+.sidebar button:hover::before{transform:scaleY(1);}
+.main{flex:1; padding:25px;}
+.page{display:none;}
+.page.active{display:block;}
+h1{margin-bottom:20px; color:#064635;}
+.cards{display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:20px;}
+.card, .product-card{background:white; padding:15px; border-radius:12px; box-shadow:0 8px 15px rgba(0,0,0,0.08); transition:0.3s; opacity:0; transform:translateY(50px) scale(0.8);}
+.card:hover, .product-card:hover{transform:translateY(-5px) scale(1.05);}
+.product-card{animation:dollPop 0.7s forwards;}
+.product-card:nth-child(1){animation-delay:0.1s;} 
+.product-card:nth-child(2){animation-delay:0.3s;}
+.product-card:nth-child(3){animation-delay:0.5s;} 
+.product-card:nth-child(4){animation-delay:0.7s;}
+.product-card:nth-child(5){animation-delay:0.9s;}
+@keyframes dollPop{to{opacity:1; transform:translateY(0) scale(1);}}
+
+/* DECREASED DASHBOARD IMAGE SIZE EVEN MORE */
+.product-img {
+    width: 70%;       /* smaller width */
+    height: 50px;     /* smaller height */
+    object-fit: contain;
+    margin-bottom: 6px;
+    border-radius: 6px;
+}
+
+.stock-bar{width:100%; background:#e2e8d0; height:8px; border-radius:4px; margin-top:6px;}
+.stock-fill{width:0; height:100%; background:#064635; border-radius:4px; animation:fillStock 1s forwards;}
+@keyframes fillStock{to{width: var(--width);}}
+.ai-box{background:#e6ffed; padding:12px; border-left:4px solid #064635; border-radius:6px; margin-bottom:10px; opacity:0; transform:translateX(-40px); animation:slideIn 0.6s forwards; animation-delay: var(--delay);}
+@keyframes slideIn{to{opacity:1; transform:translateX(0);}}
+table{width:100%; background:white; border-radius:8px; overflow:hidden;}
+th, td{padding:10px; text-align:center;}
+th{background:#064635; color:white;}
+.bill-box{max-width:450px; background:#064635; color:white; padding:20px; border-radius:12px;}
+.bill-box p{margin-bottom:6px;}
+.bill-box button{width:100%; margin-top:12px; padding:10px; background:linear-gradient(135deg,#0a5e45,#ade498); border:none; border-radius:6px; color:white; cursor:pointer;}
+.bill-item{display:flex; align-items:center; margin-bottom:6px;}
+.bill-item img{width:40px; height:40px; object-fit:contain; margin-right:8px; border-radius:4px;}
+.bill-item p{margin:0; font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+  <h2>MiniShop</h2>
+  <button onclick="showPage('dashboard')">Dashboard</button>
+  <button onclick="showPage('products')">Products</button>
+  <button onclick="showPage('billing')">Billing</button>
+  <button onclick="showPage('analytics')">Analytics</button>
+  <button onclick="showPage('ai')">AI Insights</button>
+</div>
+
+<div class="main">
+
+<!-- Dashboard -->
+<div id="dashboard" class="page active">
+  <h1>Dashboard</h1>
+  <div class="cards">
+    <div class="product-card">
+      <img class="product-img" src="https://rukminim2.flixcart.com/image/612/612/xif0q/rice/p/z/m/5-relish-everyday-basmati-rice-non-sticky-fluffy-naturally-aged-original-imahgu9wtzwu6ahj.jpeg?q=70">
+      <h3>Rice (Most Sold)</h3>
+      <p>Stock: 50kg</p>
+      <div class="stock-bar"><div class="stock-fill" style="--width:80%"></div></div>
+    </div>
+    <div class="product-card">
+      <img class="product-img" src="https://rukminim2.flixcart.com/image/612/612/xif0q/edible-oil/t/m/a/-original-imahg44px7mcpuzg.jpeg?q=70">
+      <h3>Cooking Oil (Reorder)</h3>
+      <p>Stock: 5 bottles</p>
+      <div class="stock-bar"><div class="stock-fill" style="--width:15%"></div></div>
+    </div>
+    <div class="product-card">
+      <img class="product-img" src="https://rukminim2.flixcart.com/image/612/612/xif0q/sugar/e/h/3/2-diabetic-friendly-1-kg-reusable-jar-plastic-jar-2-refined-original-imahaaw5u6fgzz2y.jpeg?q=70">
+      <h3>Sugar</h3>
+      <p>Stock: 20kg</p>
+      <div class="stock-bar"><div class="stock-fill" style="--width:40%"></div></div>
+    </div>
+    <div class="product-card">
+      <img class="product-img" src="https://rukminim2.flixcart.com/image/612/612/xif0q/grain-millet/r/q/a/500-samba-1-broken-wheat-double-horse-original-imah3bffh8sqrr5w.jpeg?q=70">
+      <h3>Wheat</h3>
+      <p>Stock: 30kg</p>
+      <div class="stock-bar"><div class="stock-fill" style="--width:60%"></div></div>
+    </div>
+    <div class="product-card">
+      <img class="product-img" src="https://rukminim2.flixcart.com/image/612/612/xif0q/salt/s/p/b/-original-imah6zvy6p9uwhne.jpeg?q=70">
+      <h3>Salt</h3>
+      <p>Stock: 10kg</p>
+      <div class="stock-bar"><div class="stock-fill" style="--width:20%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Products Table -->
+<div id="products" class="page">
+  <h1>Products</h1>
+  <table>
+    <tr><th>Name</th><th>Stock</th><th>Status</th></tr>
+    <tr><td>Rice</td><td>50kg</td><td>Available</td></tr>
+    <tr><td>Cooking Oil</td><td>5 bottles</td><td>Low Stock</td></tr>
+    <tr><td>Sugar</td><td>20kg</td><td>Available</td></tr>
+    <tr><td>Wheat</td><td>30kg</td><td>Available</td></tr>
+    <tr><td>Salt</td><td>10kg</td><td>Low Stock</td></tr>
+  </table>
+</div>
+
+<!-- Billing -->
+<div id="billing" class="page">
+  <h1>Billing</h1>
+  <div class="bill-box" id="billBox">
+    <p>Click "Generate Bill" to see product images.</p>
+    <button onclick="generateBill()">Generate Bill</button>
+  </div>
+</div>
+
+<!-- Analytics -->
+<div id="analytics" class="page">
+  <h1>Analytics</h1>
+  <div style="display:flex; flex-wrap:wrap; gap:20px;">
+
+    <div style="flex:1; min-width:300px; background:white; padding:20px; border-radius:12px; box-shadow:0 8px 15px rgba(0,0,0,0.08);">
+      <h3>Most Sold Items</h3>
+      <canvas id="mostSoldChart" height="250"></canvas>
+    </div>
+
+    <div style="flex:1; min-width:300px; background:white; padding:20px; border-radius:12px; box-shadow:0 8px 15px rgba(0,0,0,0.08);">
+      <h3>Low Stock / Reorder Items</h3>
+      <canvas id="reorderChart" height="250"></canvas>
+    </div>
+
+  </div>
+</div>
+
+<!-- AI Insights -->
+<div id="ai" class="page">
+  <h1>AI Insights</h1>
+  <div class="ai-box" style="--delay:0s">⚠ Cooking Oil stock will finish in 2 days</div>
+  <div class="ai-box" style="--delay:0.3s">💡 Suggested reorder: 20 bottles</div>
+  <div class="ai-box" style="--delay:0.6s">📈 Rice sales likely to increase this weekend</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function showPage(pageId){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+}
+
+function generateBill(){
+  const billBox=document.getElementById('billBox');
+  billBox.innerHTML=`
+    <div class="bill-item"><img src="https://rukminim2.flixcart.com/image/612/612/xif0q/rice/d/7/8/4-5-white-diabetic-friendly-white-rice-us-fda-registered-na-original-imagsuzfjy7fusgf.jpeg?q=70"><p>Rice - ₹50 x 2kg = ₹100</p></div>
+    <div class="bill-item"><img src="https://rukminim2.flixcart.com/image/612/612/xif0q/edible-oil/t/m/a/-original-imahg44px7mcpuzg.jpeg?q=70"><p>Cooking Oil - ₹200 x 1 bottle = ₹200</p></div>
+    <div class="bill-item"><img src="https://rukminim2.flixcart.com/image/612/612/xif0q/sugar/i/8/p/-original-imagxuvdntbz3agm.jpeg?q=70"><p>Sugar - ₹40 x 1kg = ₹40</p></div>
+    <div class="bill-item"><img src="https://rukminim2.flixcart.com/image/612/612/xif0q/grain-millet/r/q/a/500-samba-1-broken-wheat-double-horse-original-imah3bffh8sqrr5w.jpeg?q=70"><p>Wheat - ₹30 x 1kg = ₹30</p></div>
+    <div class="bill-item"><img src="https://rukminim2.flixcart.com/image/612/612/xif0q/salt/s/p/b/-original-imah6zvy6p9uwhne.jpeg?q=70"><p>Salt - ₹20 x 1kg = ₹20</p></div>
+    <hr><h3>Total: ₹390</h3>
+  `;
+}
+
+// Analytics Charts
+const ctx1 = document.getElementById('mostSoldChart').getContext('2d');
+new Chart(ctx1,{type:'bar',data:{labels:['Rice','Sugar','Salt','Wheat','Oil'],datasets:[{label:'Units Sold',data:[50,30,20,25,10],backgroundColor:['#064635','#0a5e45','#ade498','#4caf50','#8bc34a'],borderRadius:5}]} ,options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+
+const ctx2 = document.getElementById('reorderChart').getContext('2d');
+new Chart(ctx2,{type:'pie',data:{labels:['Cooking Oil','Salt','Rice','Wheat','Sugar'],datasets:[{label:'Stock',data:[5,10,50,30,20],backgroundColor:['#f59e0b','#fbbf24','#fde68a','#84cc16','#4ade80']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+</script>
+
+</body>
+</html>
